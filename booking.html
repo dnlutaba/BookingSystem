@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Stay - Mountain Lodge</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/booking.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Book your stay at Mountain Lodge and enjoy a memorable experience in the mountains.">
+    <meta name="keywords" content="booking, mountain lodge, stay, accommodation">
+    <!-- Additional links -->
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" role="navigation">
+        <!-- Navigation -->
+    </header>
+
+    <!-- Booking Hero -->
+    <section class="booking-hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Book Your Stay</h1>
+            <div class="breadcrumb" aria-label="Breadcrumb">
+                <a href="index.html">Home</a> / <span>Booking</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Form Section -->
+    <section class="booking-section">
+        <div class="container">
+            <div class="booking-container">
+                <!-- Availability Checker -->
+                <div class="availability-checker">
+                    <form id="availability-form" aria-labelledby="availability-form-title">
+                        <h2 id="availability-form-title" class="visually-hidden">Check Availability</h2>
+                        <div class="form-group">
+                            <label for="check-in">Check-in Date</label>
+                            <input type="date" id="check-in" required aria-required="true">
+                        </div>
+                        <div class="form-group">
+                            <label for="check-out">Check-out Date</label>
+                            <input type="date" id="check-out" required aria-required="true">
+                        </div>
+                        <div class="form-group">
+                            <label for="guests">Number of Guests</label>
+                            <select id="guests" required aria-required="true">
+                                <option value="1">1 Guest</option>
+                                <option value="2">2 Guests</option>
+                                <option value="3">3 Guests</option>
+                                <option value="4">4 Guests</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Room Selection -->
+                <div class="room-selection">
+                    <h3 class="section-title" data-aos="fade-up">Select Your Room</h3>
+                    <div class="room-options">
+                        <div class="room-option" data-room-type="standard" data-aos="fade-up">
+                            <div class="room-badge">Popular Choice</div>
+                            <img src="images/standard-room.jpg" alt="Standard Room" loading="lazy">
+                            <div class="room-details">
+                                <h4>Standard Room</h4>
+                                <p class="room-description">Perfect for solo travelers or couples</p>
+                                <div class="room-features">
+                                    <div class="feature-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h18M3 6h18M3 18h18"/>
+                                        </svg>
+                                        Queen-size bed
+                                    </div>
+                                    <div class="feature-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11l4 4 4-4"/>
+                                        </svg>
+                                        Mountain view
+                                    </div>
+                                    <div class="feature-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v14m-7-7h14"/>
+                                        </svg>
+                                        Private bathroom
+                                    </div>
+                                    <div class="feature-item">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+                                        </svg>
+                                        Free Wi-Fi
+                                    </div>
+                                </div>
+                                <div class="room-amenities">
+                                    <span class="amenity">32" Smart TV</span>
+                                    <span class="amenity">Mini Fridge</span>
+                                    <span class="amenity">Coffee Maker</span>
+                                </div>
+                                <div class="room-price">
+                                    <span class="price">$199</span>
+                                    <span class="per-night">/night</span>
+                                </div>
+                                <button class="button button-primary select-room" aria-label="Select Standard Room">
+                                    <span>Select Room</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="room-option" data-room-type="deluxe" data-aos="fade-up" data-aos-delay="100">
+                            <!-- Similar structure for deluxe room -->
+                        </div>
+                        <div class="room-option" data-room-type="suite" data-aos="fade-up" data-aos-delay="200">
+                            <!-- Similar structure for suite -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guest Information -->
+                <div class="guest-information">
+                    <form id="guest-form" aria-labelledby="guest-form-title">
+                        <h2 id="guest-form-title" class="visually-hidden">Guest Information</h2>
+                        <div class="form-group">
+                            <label for="full-name">Full Name</label>
+                            <input type="text" id="full-name" required aria-required="true">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" required aria-required="true">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone</label>
+                            <input type="tel" id="phone" required aria-required="true">
+                        </div>
+                        <div class="form-group">
+                            <label for="special-requests">Special Requests</label>
+                            <textarea id="special-requests"></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Payment Section -->
+                <div class="payment-section">
+                    <h3>Payment Details</h3>
+                    <form id="payment-form" aria-labelledby="payment-form-title">
+                        <h2 id="payment-form-title" class="visually-hidden">Payment Information</h2>
+                        <div class="form-group">
+                            <label for="card-holder">Card Holder Name</label>
+                            <input type="text" id="card-holder" required aria-required="true">
+                        </div>
+                        <div class="form-group">
+                            <label for="card-number">Card Number</label>
+                            <input type="text" id="card-number" pattern="\d*" maxlength="16" required aria-required="true">
+                        </div>
+                        <div class="payment-row">
+                            <div class="form-group">
+                                <label for="expiry">Expiry Date</label>
+                                <input type="text" id="expiry" placeholder="MM/YY" required aria-required="true">
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" id="cvv" pattern="\d*" maxlength="3" required aria-required="true">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Booking Summary -->
+            <div class="booking-summary">
+                <h3>Booking Summary</h3>
+                <div class="summary-details">
+                    <div class="summary-item">
+                        <span>Check-in Date:</span>
+                        <span id="summary-checkin"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Check-out Date:</span>
+                        <span id="summary-checkout"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Room Type:</span>
+                        <span id="summary-room-type"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Number of Guests:</span>
+                        <span id="summary-guests"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Number of Nights:</span>
+                        <span id="summary-nights"></span>
+                    </div>
+                    <div class="price-breakdown">
+                        <div class="summary-item">
+                            <span>Room Rate:</span>
+                            <span id="summary-room-rate"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Taxes & Fees:</span>
+                            <span id="summary-taxes"></span>
+                        </div>
+                        <div class="summary-item total">
+                            <span>Total:</span>
+                            <span id="summary-total"></span>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-booking" aria-label="Confirm Booking">Confirm Booking</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <!-- Footer content -->
+    </footer>
+
+    <script src="js/booking.js"></script>
+    <script>
+        // Get room type from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomType = urlParams.get('room');
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            if (roomType) {
+                // Pre-select room based on URL parameter
+                const roomOption = document.querySelector(`[data-room-type="${roomType}"]`);
+                if (roomOption) {
+                    roomOption.classList.add('selected');
+                    updateBookingSummary();
+                }
+            }
+
+            // Initialize date inputs with min dates
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('check-in').min = today;
+            document.getElementById('check-out').min = today;
+
+            // Add event listeners for form updates
+            document.getElementById('availability-form').addEventListener('change', updateBookingSummary);
+            document.querySelectorAll('.select-room').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    document.querySelectorAll('.room-option').forEach(room => {
+                        room.classList.remove('selected');
+                    });
+                    e.target.closest('.room-option').classList.add('selected');
+                    updateBookingSummary();
+                });
+            });
+
+            // Submit booking handler
+            document.querySelector('.submit-booking').addEventListener('click', handleBookingSubmission);
+        });
+
+        function updateBookingSummary() {
+            // Update summary fields based on form values
+            const checkin = document.getElementById('check-in').value;
+            const checkout = document.getElementById('check-out').value;
+            const guests = document.getElementById('guests').value;
+            const selectedRoom = document.querySelector('.room-option.selected');
+
+            if (checkin && checkout && selectedRoom) {
+                // Update summary display
+                document.getElementById('summary-checkin').textContent = checkin;
+                document.getElementById('summary-checkout').textContent = checkout;
+                document.getElementById('summary-guests').textContent = guests;
+                document.getElementById('summary-room-type').textContent = selectedRoom.querySelector('h4').textContent;
+            
+                // Calculate and display prices
+                calculatePrices(checkin, checkout, selectedRoom);
+            }
+        }
+
+        function calculatePrices(checkin, checkout, selectedRoom) {
+            // Add price calculation logic here
+        }
+
+        function handleBookingSubmission(e) {
+            e.preventDefault();
+            // Add form validation and submission logic here
+            // Example: Validate fields and show error messages if needed
+        }
+    </script>
+</body>
+</html> 

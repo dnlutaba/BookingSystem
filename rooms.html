@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Accommodations - Mountain Lodge</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/rooms.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header/Navigation -->
+    <header class="header">
+        <!-- Your existing navigation -->
+    </header>
+
+    <!-- Rooms Hero Section -->
+    <section class="rooms-hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Luxury Accommodations</h1>
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> / <span>Rooms & Suites</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Enhanced Room Filters -->
+    <section class="room-filters">
+        <div class="container">
+            <!-- Category Filters -->
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-category="all">
+                    All Rooms
+                    <span class="count">12</span>
+                </button>
+                <button class="filter-btn" data-category="suite">
+                    Suites
+                    <span class="count">4</span>
+                </button>
+                <button class="filter-btn" data-category="deluxe">
+                    Deluxe Rooms
+                    <span class="count">5</span>
+                </button>
+                <button class="filter-btn" data-category="standard">
+                    Standard Rooms
+                    <span class="count">3</span>
+                </button>
+            </div>
+
+            <!-- Price Range Filter -->
+            <div class="price-filter">
+                <h3>Price Range</h3>
+                <div class="price-slider-container">
+                    <input type="range" id="priceMin" min="2800" max="18500" value="2800" class="price-slider">
+                    <input type="range" id="priceMax" min="2800" max="18500" value="18500" class="price-slider">
+                </div>
+                <div class="price-inputs">
+                    <div class="price-input">
+                        <label>Min</label>
+                        <input type="number" id="minPrice" value="2800">
+                    </div>
+                    <div class="price-input">
+                        <label>Max</label>
+                        <input type="number" id="maxPrice" value="18500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add this after the price filter section -->
+            <div class="seasonal-pricing-info">
+                <h3>Seasonal Rates</h3>
+                <div class="season-badges">
+                    <span class="season-badge peak">Peak Season</span>
+                    <span class="season-badge regular">Regular Season</span>
+                    <span class="season-badge off-peak">Off-Peak Season</span>
+                </div>
+            </div>
+
+            <!-- Package Deals Section -->
+            <section class="package-deals">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Special Packages</h2>
+                        <div class="title-divider">
+                            <span class="line"></span>
+                            <span class="diamond">◆</span>
+                            <span class="line"></span>
+                        </div>
+                    </div>
+                    <div class="packages-grid">
+                        <div class="package-card">
+                            <div class="package-badge">Most Popular</div>
+                            <h3>Honeymoon Package</h3>
+                            <div class="package-price">
+                                <span class="amount">K15,000</span>
+                                <span class="duration">per night</span>
+                            </div>
+                            <ul class="package-features">
+                                <li><i class="fas fa-check"></i> Luxury Suite Accommodation</li>
+                                <li><i class="fas fa-check"></i> Romantic Dinner for Two</li>
+                                <li><i class="fas fa-check"></i> Couples Spa Treatment</li>
+                                <li><i class="fas fa-check"></i> Champagne on Arrival</li>
+                            </ul>
+                            <button class="btn-book-package">Book Package</button>
+                        </div>
+
+                        <div class="package-card">
+                            <div class="package-badge">Family Fun</div>
+                            <h3>Family Getaway</h3>
+                            <div class="package-price">
+                                <span class="amount">K12,500</span>
+                                <span class="duration">per night</span>
+                            </div>
+                            <ul class="package-features">
+                                <li><i class="fas fa-check"></i> Family Suite</li>
+                                <li><i class="fas fa-check"></i> Kids Eat Free</li>
+                                <li><i class="fas fa-check"></i> Adventure Activities</li>
+                                <li><i class="fas fa-check"></i> Welcome Gift for Kids</li>
+                            </ul>
+                            <button class="btn-book-package">Book Package</button>
+                        </div>
+
+                        <div class="package-card">
+                            <div class="package-badge">Business</div>
+                            <h3>Corporate Package</h3>
+                            <div class="package-price">
+                                <span class="amount">K9,500</span>
+                                <span class="duration">per night</span>
+                            </div>
+                            <ul class="package-features">
+                                <li><i class="fas fa-check"></i> Executive Room</li>
+                                <li><i class="fas fa-check"></i> Airport Transfer</li>
+                                <li><i class="fas fa-check"></i> Business Center Access</li>
+                                <li><i class="fas fa-check"></i> Breakfast Included</li>
+                            </ul>
+                            <button class="btn-book-package">Book Package</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Room Grid with More Examples -->
+            <section class="room-listings">
+                <div class="container">
+                    <div class="rooms-grid">
+                        <!-- Presidential Suite -->
+                        <div class="room-card featured" data-category="suite" data-price="15000">
+                            <div class="room-image">
+                                <img src="images/rooms/Royale design bedroom.jpeg" alt="Presidential Suite">
+                                <div class="room-tag">Premium</div>
+                                <div class="room-overlay">
+                                    <button class="view-details-btn" data-room="presidential">
+                                        View Details
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="room-details">
+                                <h3>Presidential Suite</h3>
+                                <div class="room-features">
+                                    <span><i class="fas fa-bed"></i> King Bed</span>
+                                    <span><i class="fas fa-ruler-combined"></i> 120m²</span>
+                                    <span><i class="fas fa-mountain"></i> Mountain View</span>
+                                    <span><i class="fas fa-users"></i> Up to 4 Guests</span>
+                                </div>
+                                <p class="room-description">
+                                    Experience unparalleled luxury in our flagship suite with panoramic mountain views.
+                                </p>
+                                <div class="room-price">
+                                    <span class="price">K15,000</span>
+                                    <span class="per-night">per night</span>
+                                </div>
+                                <div class="seasonal-rates">
+                                    <span class="peak">Peak: K18,500</span>
+                                    <span class="off-peak">Off-Peak: K13,500</span>
+                                </div>
+                                <div class="room-actions">
+                                    <button class="btn-details" data-room="presidential">View Details</button>
+                                    <a href="booking.html" class="btn-book">Book Now</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mountain View Suite -->
+                        <div class="room-card" data-category="suite" data-price="8500">
+                            <div class="room-image">
+                                <img src="images/rooms/Hyatt Regency Kuantan presidential suite living….jpeg" alt="Mountain View Suite">
+                                <div class="room-tag">Popular</div>
+                                <div class="room-overlay">
+                                    <button class="view-details-btn" data-room="mountain">
+                                        View Details
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="room-details">
+                                <h3>Mountain View Suite</h3>
+                                <div class="room-features">
+                                    <span><i class="fas fa-bed"></i> Queen Bed</span>
+                                    <span><i class="fas fa-ruler-combined"></i> 80m²</span>
+                                    <span><i class="fas fa-mountain"></i> Mountain View</span>
+                                    <span><i class="fas fa-users"></i> Up to 3 Guests</span>
+                                </div>
+                                <p class="room-description">
+                                    Breathtaking mountain views with premium amenities and a private balcony.
+                                </p>
+                                <div class="room-price">
+                                    <span class="price">K8,500</span>
+                                    <span class="per-night">per night</span>
+                                </div>
+                                <div class="seasonal-rates">
+                                    <span class="peak">Peak: K10,500</span>
+                                    <span class="off-peak">Off-Peak: K7,500</span>
+                                </div>
+                                <div class="room-actions">
+                                    <button class="btn-details" data-room="mountain">View Details</button>
+                                    <a href="booking.html" class="btn-book">Book Now</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Deluxe Room -->
+                        <div class="room-card" data-category="deluxe" data-price="5500">
+                            <div class="room-image">
+                                <img src="images/rooms/Hotel St John Island, Singapore by INSIDE MONACO.jpeg" alt="Deluxe Room">
+                                <div class="room-tag">Comfort</div>
+                                <div class="room-overlay">
+                                    <button class="view-details-btn" data-room="deluxe">
+                                        View Details
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="room-details">
+                                <h3>Deluxe Room</h3>
+                                <div class="room-features">
+                                    <span><i class="fas fa-bed"></i> Queen Bed</span>
+                                    <span><i class="fas fa-ruler-combined"></i> 45m²</span>
+                                    <span><i class="fas fa-mountain"></i> Garden View</span>
+                                    <span><i class="fas fa-users"></i> Up to 2 Guests</span>
+                                </div>
+                                <p class="room-description">
+                                    Spacious and elegant room with modern amenities and comfortable furnishings.
+                                </p>
+                                <div class="room-price">
+                                    <span class="price">K5,500</span>
+                                    <span class="per-night">per night</span>
+                                </div>
+                                <div class="seasonal-rates">
+                                    <span class="peak">Peak: K6,500</span>
+                                    <span class="off-peak">Off-Peak: K4,500</span>
+                                </div>
+                                <div class="room-actions">
+                                    <button class="btn-details" data-room="deluxe">View Details</button>
+                                    <a href="booking.html" class="btn-book">Book Now</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Standard Room -->
+                        <div class="room-card" data-category="standard" data-price="3500">
+                            <div class="room-image">
+                                <img src="images/rooms/standard-room.jpg" alt="Standard Room">
+                                <div class="room-tag">Classic</div>
+                                <div class="room-overlay">
+                                    <button class="view-details-btn" data-room="standard">
+                                        View Details
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="room-details">
+                                <h3>Standard Room</h3>
+                                <div class="room-features">
+                                    <span><i class="fas fa-bed"></i> Double Bed</span>
+                                    <span><i class="fas fa-ruler-combined"></i> 35m²</span>
+                                    <span><i class="fas fa-mountain"></i> City View</span>
+                                    <span><i class="fas fa-users"></i> Up to 2 Guests</span>
+                                </div>
+                                <p class="room-description">
+                                    Comfortable and cozy room with all essential amenities for a pleasant stay.
+                                </p>
+                                <div class="room-price">
+                                    <span class="price">K3,500</span>
+                                    <span class="per-night">per night</span>
+                                </div>
+                                <div class="seasonal-rates">
+                                    <span class="peak">Peak: K4,500</span>
+                                    <span class="off-peak">Off-Peak: K2,800</span>
+                                </div>
+                                <div class="room-actions">
+                                    <button class="btn-details" data-room="standard">View Details</button>
+                                    <a href="booking.html" class="btn-book">Book Now</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- No Results Message -->
+                    <div class="no-results" style="display: none;">
+                        <i class="fas fa-search"></i>
+                        <h3>No rooms found matching your criteria</h3>
+                        <p>Try adjusting your filters</p>
+                    </div>
+
+                    <!-- Loading Animation -->
+                    <div class="loading-spinner" style="display: none;">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Room Amenities Overview -->
+            <section class="amenities-overview">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Standard Room Amenities</h2>
+                        <div class="title-divider">
+                            <span class="line"></span>
+                            <span class="diamond">◆</span>
+                            <span class="line"></span>
+                        </div>
+                    </div>
+                    <div class="amenities-grid">
+                        <div class="amenity-item">
+                            <i class="fas fa-wifi"></i>
+                            <span>High-Speed WiFi</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-coffee"></i>
+                            <span>Coffee Maker</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-tv"></i>
+                            <span>Smart TV</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-snowflake"></i>
+                            <span>Air Conditioning</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-bath"></i>
+                            <span>Luxury Bathroom</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-utensils"></i>
+                            <span>Mini Bar</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-concierge-bell"></i>
+                            <span>Room Service</span>
+                        </div>
+                        <div class="amenity-item">
+                            <i class="fas fa-safe"></i>
+                            <span>In-Room Safe</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Room Policies -->
+            <section class="room-policies">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Policies & Additional Information</h2>
+                        <div class="title-divider">
+                            <span class="line"></span>
+                            <span class="diamond">◆</span>
+                            <span class="line"></span>
+                        </div>
+                    </div>
+                    <div class="policies-grid">
+                        <!-- Check-in/Check-out -->
+                        <div class="policy-item">
+                            <div class="policy-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h3>Check-in/Check-out</h3>
+                            <ul>
+                                <li>Check-in: 3:00 PM</li>
+                                <li>Check-out: 11:00 AM</li>
+                                <li>Early check-in available upon request</li>
+                                <li>Late check-out subject to availability</li>
+                            </ul>
+                        </div>
+
+                        <!-- Cancellation Policy -->
+                        <div class="policy-item">
+                            <div class="policy-icon">
+                                <i class="fas fa-calendar-times"></i>
+                            </div>
+                            <h3>Cancellation Policy</h3>
+                            <ul>
+                                <li>Free cancellation up to 48 hours before arrival</li>
+                                <li>50% charge for cancellations within 48 hours</li>
+                                <li>100% charge for no-shows</li>
+                            </ul>
+                        </div>
+
+                        <!-- Children & Extra Beds -->
+                        <div class="policy-item">
+                            <div class="policy-icon">
+                                <i class="fas fa-baby"></i>
+                            </div>
+                            <h3>Children & Extra Beds</h3>
+                            <ul>
+                                <li>Children under 12 stay free</li>
+                                <li>Extra bed available ($50 per night)</li>
+                                <li>Baby cot available upon request</li>
+                            </ul>
+                        </div>
+
+                        <!-- Pet Policy -->
+                        <div class="policy-item">
+                            <div class="policy-icon">
+                                <i class="fas fa-paw"></i>
+                            </div>
+                            <h3>Pet Policy</h3>
+                            <ul>
+                                <li>Pet-friendly rooms available</li>
+                                <li>Additional fee of $30 per pet/night</li>
+                                <li>Maximum 2 pets per room</li>
+                            </ul>
+                        </div>
+
+                        <!-- Payment Information -->
+                        <div class="policy-item">
+                            <div class="policy-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <h3>Payment Information</h3>
+                            <ul>
+                                <li>Major credit cards accepted</li>
+                                <li>50% deposit required at booking</li>
+                                <li>Government-issued ID required</li>
+                            </ul>
+                        </div>
+
+                        <!-- Additional Services -->
+                        <div class="policy-item">
+                            <div class="policy-icon">
+                                <i class="fas fa-plus-circle"></i>
+                            </div>
+                            <h3>Additional Services</h3>
+                            <ul>
+                                <li>Airport transfer available</li>
+                                <li>24/7 concierge service</li>
+                                <li>Laundry and dry cleaning</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Room Comparison Tool -->
+            <div class="comparison-tool" id="comparisonTool">
+                <div class="comparison-header">
+                    <h3>Compare Rooms</h3>
+                    <button class="close-comparison">&times;</button>
+                </div>
+                <div class="comparison-content">
+                    <div class="room-selector">
+                        <select id="room1">
+                            <option value="">Select Room 1</option>
+                            <!-- Options will be added dynamically -->
+                        </select>
+                        <select id="room2">
+                            <option value="">Select Room 2</option>
+                            <!-- Options will be added dynamically -->
+                        </select>
+                    </div>
+                    <div class="comparison-table">
+                        <!-- Table will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <!-- Your existing footer -->
+    </footer>
+
+    <!-- Room Details Modal -->
+    <div class="room-modal" id="roomModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <div class="room-gallery">
+                    <div class="main-image">
+                        <img src="" alt="Room Image" id="modalMainImage">
+                        <button class="gallery-nav prev"><i class="fas fa-chevron-left"></i></button>
+                        <button class="gallery-nav next"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="thumbnail-strip">
+                        <!-- Thumbnails will be added dynamically -->
+                    </div>
+                </div>
+                <div class="room-info">
+                    <h2 class="modal-title"></h2>
+                    <div class="modal-features">
+                        <!-- Features will be added dynamically -->
+                    </div>
+                    <div class="modal-description">
+                        <!-- Description will be added dynamically -->
+                    </div>
+                    <div class="modal-amenities">
+                        <h3>Room Amenities</h3>
+                        <ul class="amenities-list">
+                            <!-- Amenities will be added dynamically -->
+                        </ul>
+                    </div>
+                    <div class="modal-pricing">
+                        <!-- Pricing info will be added dynamically -->
+                    </div>
+                    <div class="modal-actions">
+                        <a href="booking.html" class="btn-book-modal">Book Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/rooms.js"></script>
+</body>
+</html> 
