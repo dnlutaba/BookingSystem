@@ -153,22 +153,9 @@ async function handleModalLogin(event) {
 }
 
 // Handle logout
-async function logout() {
-    try {
-        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-        if (token) {
-            await fetch('/BookingSystem/api/auth/logout.php', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-        }
-    } catch (error) {
-        console.error('Logout error:', error);
-    }
-    
-    // Clear storage and update UI
+function logout() {
+    // JWTs are stateless - there's no server-side session to invalidate,
+    // so logging out just means discarding the client's copy of the token.
     localStorage.removeItem('token');
     sessionStorage.removeItem('token');
     currentUser = null;

@@ -3,7 +3,10 @@ require_once __DIR__ . '/BaseController.php';
 
 class BookingsController extends BaseController {
     private $validation_rules = [
-        'user_id' => ['required' => true, 'type' => 'int'],
+        'user_id' => ['type' => 'int'],
+        'guest_name' => ['type' => 'string', 'max' => 100],
+        'guest_email' => ['type' => 'email', 'max' => 100],
+        'guest_phone' => ['type' => 'phone', 'max' => 30],
         'room_id' => ['required' => true, 'type' => 'int'],
         'check_in_date' => ['required' => true, 'type' => 'date'],
         'check_out_date' => ['required' => true, 'type' => 'date'],
@@ -12,7 +15,7 @@ class BookingsController extends BaseController {
                         'pattern_message' => 'Number of guests must be a positive number'],
         'special_requests' => ['type' => 'string', 'max' => 1000]
     ];
-    
+
     private $allowed_query_params = [
         'status' => 'string',
         'start_date' => 'date',
@@ -20,16 +23,24 @@ class BookingsController extends BaseController {
         'user_id' => 'int',
         'sort' => 'string'
     ];
-    
+
+    private $sort_options = [
+        'date_asc' => 'b.check_in_date ASC',
+        'date_desc' => 'b.check_in_date DESC',
+        'price_asc' => 'b.total_price ASC',
+        'price_desc' => 'b.total_price DESC',
+        'status' => 'b.status ASC',
+    ];
+
     public function list(array $params = []) {
         // Sanitize query parameters
         $params = $this->sanitizeQueryParams($params, $this->allowed_query_params);
-        
-        $sql = "SELECT b.*, r.room_name, r.room_type, 
-                CONCAT(u.first_name, ' ', u.last_name) as guest_name
+
+        $sql = "SELECT b.*, r.room_name, r.room_type,
+                CASE WHEN b.user_id IS NOT NULL THEN CONCAT(u.first_name, ' ', u.last_name) ELSE b.guest_name END as contact_name
                 FROM bookings b
-                JOIN rooms r ON b.room_id = r.id
-                JOIN users u ON b.user_id = u.id
+                LEFT JOIN rooms r ON b.room_id = r.id
+                LEFT JOIN users u ON b.user_id = u.id
                 WHERE 1=1";
         
         $where_conditions = [];
@@ -61,19 +72,19 @@ class BookingsController extends BaseController {
             $sql .= " AND " . implode(" AND ", $where_conditions);
         }
         
-        // Add sorting
-        $sql .= " ORDER BY " . (!empty($params['sort']) ? $params['sort'] : 'b.check_in_date DESC');
+        // Add sorting (whitelisted - never interpolate the raw sort param into SQL)
+        $sql .= " ORDER BY " . ($this->sort_options[$params['sort'] ?? ''] ?? 'b.check_in_date DESC');
         
         $stmt = $this->db->query($sql, $query_params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
     
     public function get(int $id) {
-        $sql = "SELECT b.*, r.room_name, r.room_type, 
-                CONCAT(u.first_name, ' ', u.last_name) as guest_name
+        $sql = "SELECT b.*, r.room_name, r.room_type,
+                CASE WHEN b.user_id IS NOT NULL THEN CONCAT(u.first_name, ' ', u.last_name) ELSE b.guest_name END as contact_name
                 FROM bookings b
-                JOIN rooms r ON b.room_id = r.id
-                JOIN users u ON b.user_id = u.id
+                LEFT JOIN rooms r ON b.room_id = r.id
+                LEFT JOIN users u ON b.user_id = u.id
                 WHERE b.id = ?";
                 
         $stmt = $this->db->query($sql, [$id]);
@@ -88,27 +99,35 @@ class BookingsController extends BaseController {
     
     public function create(array $data) {
         $this->validate($data, $this->validation_rules);
-        
+
+        // A booking must be reachable by a logged-in user or a guest contact
+        if (empty($data['user_id']) && (empty($data['guest_name']) || empty($data['guest_email']))) {
+            throw new Exception("Either user_id, or guest_name and guest_email, are required", 400);
+        }
+
         // Additional validations
         if (strtotime($data['check_out_date']) <= strtotime($data['check_in_date'])) {
             throw new Exception("Check-out date must be after check-in date", 400);
         }
-        
+
         // Check room availability
         if (!$this->isRoomAvailable($data['room_id'], $data['check_in_date'], $data['check_out_date'])) {
             throw new Exception("Room is not available for the selected dates", 400);
         }
-        
+
         // Calculate total price
         $total_price = $this->calculateTotalPrice(
             $data['room_id'],
             $data['check_in_date'],
             $data['check_out_date']
         );
-        
+
         $booking_data = [
-            'user_id' => $data['user_id'],
+            'user_id' => $data['user_id'] ?? null,
             'room_id' => $data['room_id'],
+            'guest_name' => $data['guest_name'] ?? null,
+            'guest_email' => $data['guest_email'] ?? null,
+            'guest_phone' => $data['guest_phone'] ?? null,
             'check_in_date' => $data['check_in_date'],
             'check_out_date' => $data['check_out_date'],
             'total_price' => $total_price,
@@ -116,10 +135,9 @@ class BookingsController extends BaseController {
             'special_requests' => $data['special_requests'] ?? null,
             'status' => 'pending'
         ];
-        
-        $stmt = $this->db->insert('bookings', $booking_data);
-        $booking_id = $this->db->getConnection()->lastInsertId();
-        
+
+        $booking_id = $this->db->insert('bookings', $booking_data);
+
         return $this->get($booking_id);
     }
     
@@ -227,27 +245,5 @@ class BookingsController extends BaseController {
         }
         
         return round($total_price, 2);
-    }
-    
-    private function sanitizeQueryParams(array $params, array $allowed_params) {
-        $sanitized_params = [];
-        
-        foreach ($allowed_params as $param => $type) {
-            if (isset($params[$param])) {
-                switch ($type) {
-                    case 'int':
-                        $sanitized_params[$param] = (int) $params[$param];
-                        break;
-                    case 'date':
-                        $sanitized_params[$param] = date('Y-m-d', strtotime($params[$param]));
-                        break;
-                    case 'string':
-                        $sanitized_params[$param] = (string) $params[$param];
-                        break;
-                }
-            }
-        }
-        
-        return $sanitized_params;
     }
 }

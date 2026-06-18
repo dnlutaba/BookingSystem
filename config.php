@@ -14,8 +14,9 @@ if (file_exists($envFile)) {
 
 // Database configuration
 define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-define('DB_NAME', getenv('DB_NAME') ?: 'bookingsystempro');
-define('DB_USER', getenv('DB_USER') ?: 'root');
+define('DB_PORT', getenv('DB_PORT') ?: 5432);
+define('DB_NAME', getenv('DB_NAME') ?: 'postgres');
+define('DB_USER', getenv('DB_USER') ?: 'postgres');
 define('DB_PASS', getenv('DB_PASS') ?: '');
 
 // Email configuration
@@ -54,15 +55,3 @@ ini_set('session.cookie_httponly', 1);
 ini_set('session.use_only_cookies', 1);
 ini_set('session.cookie_secure', SESSION_SECURE);
 session_start();
-
-// Create database connection
-$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-
-// Check connection
-if ($conn->connect_error) {
-    if (APP_DEBUG) {
-        throw new Exception("Connection failed: " . $conn->connect_error);
-    } else {
-        throw new Exception("Database connection failed");
-    }
-}

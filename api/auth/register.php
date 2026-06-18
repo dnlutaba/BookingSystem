@@ -1,11 +1,4 @@
 <?php
-// Enable error reporting for debugging
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// Log request details
-error_log("Register API called with method: " . $_SERVER['REQUEST_METHOD']);
-
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
@@ -19,7 +12,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/Database.php';
+require_once __DIR__ . '/../../includes/JWTHandler.php';
 require_once __DIR__ . '/../../includes/ErrorHandler.php';
+
+if (APP_DEBUG) {
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
+}
 
 // Set error handler
 set_error_handler('ErrorHandler::handleError');
@@ -33,8 +32,6 @@ try {
 
     // Get JSON input
     $json = file_get_contents('php://input');
-    error_log("Received data: " . $json);
-
     if (!$json) {
         throw new Exception('No data provided', 400);
     }
@@ -43,8 +40,6 @@ try {
     if (json_last_error() !== JSON_ERROR_NONE) {
         throw new Exception('Invalid JSON data: ' . json_last_error_msg(), 400);
     }
-
-    error_log("Decoded data: " . print_r($data, true));
 
     // Validate required fields
     $required_fields = ['first_name', 'last_name', 'email', 'password'];
@@ -64,59 +59,35 @@ try {
         throw new Exception('Password must be at least 8 characters long', 400);
     }
 
-    // Get database instance
     $db = Database::getInstance();
-    $conn = $db->getConnection();
 
-    // Check if email already exists
-    $stmt = $conn->prepare('SELECT id FROM users WHERE email = ?');
-    if (!$stmt) {
-        throw new Exception('Database error: ' . $conn->error, 500);
-    }
-
-    $stmt->bind_param('s', $data['email']);
-    if (!$stmt->execute()) {
-        throw new Exception('Database error: ' . $stmt->error, 500);
-    }
-
-    $result = $stmt->get_result();
-    if ($result->num_rows > 0) {
+    // Pre-check for a friendly error message (best-effort, not the source of truth)
+    $stmt = $db->query('SELECT id FROM users WHERE email = ?', [$data['email']]);
+    if ($stmt->fetch()) {
         throw new Exception('Email already registered', 409);
     }
 
-    // Hash password
     $password_hash = password_hash($data['password'], PASSWORD_DEFAULT);
 
-    // Insert user
-    $stmt = $conn->prepare('INSERT INTO users (first_name, last_name, email, phone, password_hash, created_at) VALUES (?, ?, ?, ?, ?, NOW())');
-    if (!$stmt) {
-        throw new Exception('Database error: ' . $conn->error, 500);
+    // The users.email column has a unique constraint, which is the real
+    // defense against a duplicate signup race between the check above and
+    // this insert (e.g. two concurrent requests for the same email).
+    try {
+        $user_id = $db->insert('users', [
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'password_hash' => $password_hash
+        ]);
+    } catch (Exception $e) {
+        if (stripos($e->getMessage(), 'duplicate key value violates unique constraint') !== false) {
+            throw new Exception('Email already registered', 409);
+        }
+        throw new Exception('Failed to create account', 500);
     }
 
-    $phone = isset($data['phone']) ? $data['phone'] : '';
-    $stmt->bind_param('sssss', 
-        $data['first_name'],
-        $data['last_name'],
-        $data['email'],
-        $phone,
-        $password_hash
-    );
-
-    if (!$stmt->execute()) {
-        throw new Exception('Failed to create account: ' . $stmt->error, 500);
-    }
-
-    $user_id = $stmt->insert_id;
-
-    // Generate JWT token
-    $token_payload = [
-        'user_id' => $user_id,
-        'email' => $data['email'],
-        'name' => $data['first_name'] . ' ' . $data['last_name'],
-        'exp' => time() + JWT_EXPIRY
-    ];
-
-    $jwt = generateJWT($token_payload);
+    $jwt = JWTHandler::generateToken($user_id, $data['email'], false);
 
     // Return success response
     http_response_code(201);
@@ -127,36 +98,18 @@ try {
         'user' => [
             'id' => $user_id,
             'email' => $data['email'],
-            'name' => $data['first_name'] . ' ' . $data['last_name']
+            'name' => $data['first_name'] . ' ' . $data['last_name'],
+            'is_admin' => false
         ]
     ]);
 
 } catch (Exception $e) {
     $code = $e->getCode();
     http_response_code($code >= 400 && $code < 600 ? $code : 400);
-    
+
     echo json_encode([
         'success' => false,
         'message' => $e->getMessage()
     ]);
     exit();
-}
-
-function generateJWT($payload) {
-    $header = [
-        'typ' => 'JWT',
-        'alg' => 'HS256'
-    ];
-
-    $base64UrlHeader = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode(json_encode($header)));
-    $base64UrlPayload = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode(json_encode($payload)));
-
-    $signature = hash_hmac('sha256', 
-        $base64UrlHeader . "." . $base64UrlPayload, 
-        JWT_SECRET_KEY, 
-        true
-    );
-    $base64UrlSignature = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($signature));
-
-    return $base64UrlHeader . "." . $base64UrlPayload . "." . $base64UrlSignature;
 }

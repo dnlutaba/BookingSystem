@@ -1,30 +1,36 @@
 <?php
 class JWTHandler {
-    private static $secret_key = 'your-secret-key-here'; // Change this in production
     private static $algorithm = 'HS256';
     private static $issuer = 'Mountain Lodge API';
-    
+
+    private static function secretKey() {
+        if (!defined('JWT_SECRET_KEY')) {
+            require_once __DIR__ . '/../config.php';
+        }
+        return JWT_SECRET_KEY;
+    }
+
     public static function generateToken($user_id, $email, $is_admin = false) {
         $header = json_encode([
             'typ' => 'JWT',
             'alg' => self::$algorithm
         ]);
-        
+
         $payload = json_encode([
             'iss' => self::$issuer,
             'iat' => time(),
-            'exp' => time() + (60 * 60 * 24), // 24 hours
+            'exp' => time() + JWT_EXPIRY,
             'user_id' => $user_id,
             'email' => $email,
             'is_admin' => $is_admin
         ]);
-        
+
         $base64UrlHeader = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($header));
         $base64UrlPayload = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($payload));
-        
-        $signature = hash_hmac('sha256', 
-            $base64UrlHeader . "." . $base64UrlPayload, 
-            self::$secret_key, 
+
+        $signature = hash_hmac('sha256',
+            $base64UrlHeader . "." . $base64UrlPayload,
+            self::secretKey(),
             true
         );
         
@@ -47,14 +53,14 @@ class JWTHandler {
             // Check signature
             $base64UrlHeader = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($header));
             $base64UrlPayload = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($payload));
-            $signature = hash_hmac('sha256', 
-                $base64UrlHeader . "." . $base64UrlPayload, 
-                self::$secret_key, 
+            $signature = hash_hmac('sha256',
+                $base64UrlHeader . "." . $base64UrlPayload,
+                self::secretKey(),
                 true
             );
             $base64UrlSignature = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($signature));
-            
-            if ($base64UrlSignature !== $signatureProvided) {
+
+            if (!hash_equals($base64UrlSignature, $signatureProvided)) {
                 return false;
             }
             

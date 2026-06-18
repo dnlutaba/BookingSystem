@@ -21,9 +21,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // Clear any previous output
 ob_clean();
 
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_MINUTES = 15;
+
 try {
     require_once __DIR__ . '/../../config.php';
     require_once __DIR__ . '/../../includes/Database.php';
+    require_once __DIR__ . '/../../includes/JWTHandler.php';
     require_once __DIR__ . '/../../includes/ErrorHandler.php';
 
     // Set error handler
@@ -59,64 +63,48 @@ try {
         throw new Exception('Invalid email format', 400);
     }
 
-    // Get database instance
     $db = Database::getInstance();
-    $conn = $db->getConnection();
 
     // Get user by email
-    $stmt = $conn->prepare('SELECT id, first_name, last_name, email, password_hash FROM users WHERE email = ? AND status = "active"');
-    if (!$stmt) {
-        throw new Exception('Database error', 500);
-    }
-
-    $stmt->bind_param('s', $data['email']);
-    if (!$stmt->execute()) {
-        throw new Exception('Database error', 500);
-    }
-
-    $result = $stmt->get_result();
-    if ($result->num_rows === 0) {
-        throw new Exception('Invalid email or password', 401);
-    }
-
-    $user = $result->fetch_assoc();
-
-    // Verify password
-    if (!password_verify($data['password'], $user['password_hash'])) {
-        throw new Exception('Invalid email or password', 401);
-    }
-
-    // Update last login
-    $stmt = $conn->prepare('UPDATE users SET last_login = NOW() WHERE id = ?');
-    if ($stmt) {
-        $stmt->bind_param('i', $user['id']);
-        $stmt->execute();
-    }
-
-    // Generate JWT token
-    $token_payload = [
-        'user_id' => $user['id'],
-        'email' => $user['email'],
-        'name' => $user['first_name'] . ' ' . $user['last_name'],
-        'exp' => time() + JWT_EXPIRY
-    ];
-
-    $header = [
-        'typ' => 'JWT',
-        'alg' => 'HS256'
-    ];
-
-    $base64UrlHeader = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode(json_encode($header)));
-    $base64UrlPayload = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode(json_encode($token_payload)));
-
-    $signature = hash_hmac('sha256', 
-        $base64UrlHeader . "." . $base64UrlPayload, 
-        JWT_SECRET_KEY, 
-        true
+    $stmt = $db->query(
+        'SELECT id, first_name, last_name, email, password_hash, is_admin, failed_login_attempts, locked_until
+         FROM users WHERE email = ? AND status = \'active\'',
+        [$data['email']]
     );
-    $base64UrlSignature = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($signature));
+    $user = $stmt->fetch();
 
-    $jwt = $base64UrlHeader . "." . $base64UrlPayload . "." . $base64UrlSignature;
+    // Use the same generic message for "no such user" and "wrong password"
+    // so the endpoint never reveals which emails are registered.
+    if (!$user) {
+        throw new Exception('Invalid email or password', 401);
+    }
+
+    if ($user['locked_until'] !== null && strtotime($user['locked_until']) > time()) {
+        throw new Exception('Account temporarily locked due to too many failed login attempts. Try again later.', 423);
+    }
+
+    if (!password_verify($data['password'], $user['password_hash'])) {
+        $attempts = $user['failed_login_attempts'] + 1;
+
+        if ($attempts >= MAX_FAILED_ATTEMPTS) {
+            $db->query(
+                "UPDATE users SET failed_login_attempts = ?, locked_until = now() + interval '" . LOCKOUT_MINUTES . " minutes' WHERE id = ?",
+                [$attempts, $user['id']]
+            );
+            throw new Exception('Account temporarily locked due to too many failed login attempts. Try again later.', 423);
+        }
+
+        $db->query('UPDATE users SET failed_login_attempts = ? WHERE id = ?', [$attempts, $user['id']]);
+        throw new Exception('Invalid email or password', 401);
+    }
+
+    // Successful login: reset lockout state and record last_login
+    $db->query(
+        'UPDATE users SET failed_login_attempts = 0, locked_until = NULL, last_login = now() WHERE id = ?',
+        [$user['id']]
+    );
+
+    $jwt = JWTHandler::generateToken($user['id'], $user['email'], (bool) $user['is_admin']);
 
     // Clear any previous output
     ob_clean();
@@ -129,17 +117,18 @@ try {
         'user' => [
             'id' => $user['id'],
             'email' => $user['email'],
-            'name' => $user['first_name'] . ' ' . $user['last_name']
+            'name' => $user['first_name'] . ' ' . $user['last_name'],
+            'is_admin' => (bool) $user['is_admin']
         ]
     ]);
 
 } catch (Exception $e) {
     $code = $e->getCode();
     http_response_code($code >= 400 && $code < 600 ? $code : 400);
-    
+
     // Clear any previous output
     ob_clean();
-    
+
     echo json_encode([
         'success' => false,
         'message' => $e->getMessage()

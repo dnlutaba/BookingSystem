@@ -15,6 +15,8 @@ create table users (
     is_admin boolean not null default false,
     status text not null default 'active' check (status in ('active', 'inactive', 'suspended')),
     last_login timestamptz,
+    failed_login_attempts integer not null default 0,
+    locked_until timestamptz,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now()
 );

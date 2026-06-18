@@ -49,7 +49,7 @@ async function handleModalLogin(event) {
     const rememberMe = document.getElementById('modalRememberMe').checked;
     
     try {
-        const response = await fetch('/api/auth/login', {
+        const response = await fetch('/BookingSystem/api/auth/login.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -88,7 +88,7 @@ async function checkAuthStatus() {
     }
     
     try {
-        const response = await fetch('/api/auth/verify', {
+        const response = await fetch('/BookingSystem/api/auth/verify.php', {
             headers: {
                 'Authorization': `Bearer ${token}`
             }

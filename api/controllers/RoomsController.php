@@ -23,18 +23,27 @@ class RoomsController extends BaseController {
         'max_price' => 'float',
         'sort' => 'string'
     ];
-    
+
+    private $sort_options = [
+        'price_asc' => 'r.base_price ASC',
+        'price_desc' => 'r.base_price DESC',
+        'capacity_asc' => 'r.capacity ASC',
+        'capacity_desc' => 'r.capacity DESC',
+        'name_asc' => 'r.room_name ASC',
+        'name_desc' => 'r.room_name DESC',
+    ];
+
     public function list(array $params = []) {
         // Sanitize query parameters
         $params = $this->sanitizeQueryParams($params, $this->allowed_query_params);
-        
-        $sql = "SELECT r.*, 
-                GROUP_CONCAT(DISTINCT ra.amenity_name) as amenities,
-                GROUP_CONCAT(DISTINCT CONCAT(sp.season_name, ':', sp.price_multiplier)) as seasonal_prices
+
+        $sql = "SELECT r.*,
+                STRING_AGG(DISTINCT ra.amenity_name, ',') as amenities,
+                STRING_AGG(DISTINCT CONCAT(sp.season_name, ':', sp.price_multiplier), ',') as seasonal_prices
                 FROM rooms r
                 LEFT JOIN room_amenities ra ON r.id = ra.room_id
                 LEFT JOIN seasonal_prices sp ON r.id = sp.room_id
-                WHERE r.is_active = 1";
+                WHERE r.is_active = true";
         
         $where_conditions = [];
         $query_params = [];
@@ -66,9 +75,9 @@ class RoomsController extends BaseController {
         }
         
         $sql .= " GROUP BY r.id";
-        
-        // Add sorting
-        $sql .= " ORDER BY " . (!empty($params['sort']) ? $params['sort'] : 'r.base_price ASC');
+
+        // Add sorting (whitelisted - never interpolate the raw sort param into SQL)
+        $sql .= " ORDER BY " . ($this->sort_options[$params['sort'] ?? ''] ?? 'r.base_price ASC');
         
         $stmt = $this->db->query($sql, $query_params);
         $rooms = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -92,13 +101,13 @@ class RoomsController extends BaseController {
     }
     
     public function get(int $id) {
-        $sql = "SELECT r.*, 
-                GROUP_CONCAT(DISTINCT ra.amenity_name) as amenities,
-                GROUP_CONCAT(DISTINCT CONCAT(sp.season_name, ':', sp.price_multiplier)) as seasonal_prices
+        $sql = "SELECT r.*,
+                STRING_AGG(DISTINCT ra.amenity_name, ',') as amenities,
+                STRING_AGG(DISTINCT CONCAT(sp.season_name, ':', sp.price_multiplier), ',') as seasonal_prices
                 FROM rooms r
                 LEFT JOIN room_amenities ra ON r.id = ra.room_id
                 LEFT JOIN seasonal_prices sp ON r.id = sp.room_id
-                WHERE r.id = ? AND r.is_active = 1
+                WHERE r.id = ? AND r.is_active = true
                 GROUP BY r.id";
                 
         $stmt = $this->db->query($sql, [$id]);
@@ -135,8 +144,7 @@ class RoomsController extends BaseController {
                 'capacity', 'size_sqm', 'image_url'
             ]));
             
-            $stmt = $this->db->insert('rooms', $room_data);
-            $room_id = $this->db->getConnection()->lastInsertId();
+            $room_id = $this->db->insert('rooms', $room_data);
             
             // Insert amenities
             if (!empty($data['amenities'])) {
@@ -228,29 +236,7 @@ class RoomsController extends BaseController {
     
     public function delete(int $id) {
         // Soft delete - just mark as inactive
-        $this->db->update('rooms', ['is_active' => 0], 'id = ?', [$id]);
+        $this->db->update('rooms', ['is_active' => false], 'id = ?', [$id]);
         return ['message' => 'Room deleted successfully'];
-    }
-    
-    private function sanitizeQueryParams(array $params, array $allowed_params) {
-        $sanitized_params = [];
-        
-        foreach ($allowed_params as $param => $type) {
-            if (isset($params[$param])) {
-                switch ($type) {
-                    case 'int':
-                        $sanitized_params[$param] = intval($params[$param]);
-                        break;
-                    case 'float':
-                        $sanitized_params[$param] = floatval($params[$param]);
-                        break;
-                    case 'string':
-                        $sanitized_params[$param] = trim($params[$param]);
-                        break;
-                }
-            }
-        }
-        
-        return $sanitized_params;
     }
 }

@@ -21,7 +21,16 @@ class UsersController extends BaseController {
         'search' => 'string',
         'sort' => 'string'
     ];
-    
+
+    private $sort_options = [
+        'name_asc' => 'first_name ASC, last_name ASC',
+        'name_desc' => 'first_name DESC, last_name DESC',
+        'email_asc' => 'email ASC',
+        'email_desc' => 'email DESC',
+        'created_asc' => 'created_at ASC',
+        'created_desc' => 'created_at DESC',
+    ];
+
     public function list(array $params = []) {
         // Require admin access
         AuthMiddleware::requireAdmin();
@@ -45,7 +54,7 @@ class UsersController extends BaseController {
             $sql .= " AND " . implode(" AND ", $where_conditions);
         }
         
-        $sql .= " ORDER BY " . (!empty($params['sort']) ? $params['sort'] : 'created_at DESC');
+        $sql .= " ORDER BY " . ($this->sort_options[$params['sort'] ?? ''] ?? 'created_at DESC');
         
         $stmt = $this->db->query($sql, $query_params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -85,9 +94,8 @@ class UsersController extends BaseController {
         $data['password_hash'] = password_hash($data['password'], PASSWORD_DEFAULT);
         unset($data['password']);
         
-        $stmt = $this->db->insert('users', $data);
-        $user_id = $this->db->getConnection()->lastInsertId();
-        
+        $user_id = $this->db->insert('users', $data);
+
         return $this->get($user_id);
     }
     
@@ -141,57 +149,4 @@ class UsersController extends BaseController {
         return ['message' => 'User deleted successfully'];
     }
     
-    public function login(array $data) {
-        if (!isset($data['email']) || !isset($data['password'])) {
-            throw new Exception("Email and password required", 400);
-        }
-        
-        $sql = "SELECT id, email, password_hash, first_name, last_name 
-                FROM users WHERE email = ?";
-        
-        $stmt = $this->db->query($sql, [$data['email']]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
-        
-        if (!$user || !password_verify($data['password'], $user['password_hash'])) {
-            throw new Exception("Invalid email or password", 401);
-        }
-        
-        // Generate JWT token
-        $token = JWTHandler::generateToken(
-            $user['id'],
-            $user['email'],
-            false // Set is_admin based on your requirements
-        );
-        
-        return [
-            'token' => $token,
-            'user' => [
-                'id' => $user['id'],
-                'email' => $user['email'],
-                'first_name' => $user['first_name'],
-                'last_name' => $user['last_name']
-            ]
-        ];
-    }
-    
-    private function sanitizeQueryParams(array $params, array $allowed_params) {
-        $sanitized_params = [];
-        
-        foreach ($allowed_params as $param => $type) {
-            if (isset($params[$param])) {
-                switch ($type) {
-                    case 'string':
-                        $sanitized_params[$param] = filter_var($params[$param], FILTER_SANITIZE_STRING);
-                        break;
-                    case 'int':
-                        $sanitized_params[$param] = filter_var($params[$param], FILTER_SANITIZE_NUMBER_INT);
-                        break;
-                    default:
-                        throw new Exception("Unsupported parameter type: $type", 500);
-                }
-            }
-        }
-        
-        return $sanitized_params;
-    }
 }
